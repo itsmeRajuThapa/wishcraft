@@ -1,0 +1,64 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import cloudinary from '../../config/cloudinary.js';
+import { env } from '../../config/env.js';
+import { requireAuth } from '../../middleware/auth.middleware.js';
+import { validate, idParams } from '../../middleware/validate.middleware.js';
+import { AppError } from '../../utils/AppError.js';
+import { asyncHandler } from '../../utils/asyncHandler.js';
+import { Website } from '../websites/website.model.js';
+import { Media } from './media.model.js';
+import { ALLOWED_FORMATS, MAX_IMAGE_BYTES, deleteCloudinaryAssets, userFolder } from './media.service.js';
+
+const router = Router();
+router.use(requireAuth);
+const objectId = z.string().regex(/^[a-f\d]{24}$/i);
+
+// 1) Client asks for signed upload params (API secret never leaves the server).
+router.post('/signature', validate({ body: z.object({ websiteId: objectId }) }), asyncHandler(async (req, res) => {
+  if (!(await Website.exists({ _id: req.body.websiteId, userId: req.user._id }))) throw AppError.notFound('Website not found.');
+  const params = {
+    timestamp: Math.round(Date.now() / 1000),
+    folder: userFolder(req.user._id),
+    allowed_formats: ALLOWED_FORMATS.join(','),
+  };
+  const signature = cloudinary.utils.api_sign_request(params, env.cloudinary.apiSecret);
+  res.json({ data: {
+    cloudName: env.cloudinary.cloudName, apiKey: env.cloudinary.apiKey, signature, ...params,
+    maxBytes: MAX_IMAGE_BYTES,
+    uploadUrl: `https://api.cloudinary.com/v1_1/${env.cloudinary.cloudName}/image/upload`,
+  } });
+}));
+
+// 2) After uploading, client registers the asset; server verifies ownership prefix, format and size.
+router.post('/', validate({ body: z.object({ websiteId: objectId, publicId: z.string().min(1).max(300) }) }), asyncHandler(async (req, res) => {
+  const { websiteId, publicId } = req.body;
+  if (!publicId.startsWith(`${userFolder(req.user._id)}/`)) throw AppError.forbidden('Invalid upload.');
+  if (!(await Website.exists({ _id: websiteId, userId: req.user._id }))) throw AppError.notFound('Website not found.');
+
+  let asset;
+  try { asset = await cloudinary.api.resource(publicId); } catch { throw AppError.badRequest('Upload not found.', 'UPLOAD_NOT_FOUND'); }
+  if (!ALLOWED_FORMATS.includes(asset.format) || asset.bytes > MAX_IMAGE_BYTES) {
+    await deleteCloudinaryAssets([publicId]);
+    throw AppError.badRequest('Images must be JPG, PNG or WebP and under 8 MB.', 'INVALID_IMAGE');
+  }
+  const media = await Media.findOneAndUpdate(
+    { publicId },
+    { userId: req.user._id, websiteId, publicId, url: asset.secure_url, bytes: asset.bytes, type: 'image' },
+    { upsert: true, new: true, setDefaultsOnInsert: true },
+  );
+  res.status(201).json({ data: { id: String(media._id), url: media.url, publicId } });
+}));
+
+router.delete('/:id', validate({ params: idParams }), asyncHandler(async (req, res) => {
+  const media = await Media.findOne({ _id: req.params.id, userId: req.user._id });
+  if (!media) throw AppError.notFound('Image not found.');
+  const site = await Website.findOne({ _id: media.websiteId, userId: req.user._id }).lean();
+  const inUse = site ? JSON.stringify(site.document).includes(media.url) : false;
+  if (inUse) throw AppError.conflict('This image is still used by your website.', 'MEDIA_IN_USE');
+  await deleteCloudinaryAssets([media.publicId]);
+  await media.deleteOne();
+  res.status(204).end();
+}));
+
+export default router;

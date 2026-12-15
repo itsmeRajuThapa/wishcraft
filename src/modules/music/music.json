@@ -1,0 +1,4 @@
+{
+  "_readme": "Approved, properly licensed background tracks. Add entries as { id, title, artist, url (https, hosted by you), license }. Only add music you have the rights to use. Empty by design: no tracks were supplied.",
+  "tracks": []
+}
