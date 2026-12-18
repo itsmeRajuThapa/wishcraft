@@ -149,6 +149,3 @@ export const documentSchema = z.object({
     .optional()
     .default({}),
 });
-
-// Optional: helper type for TypeScript users
-//export type Document = z.infer<typeof documentSchema>;
