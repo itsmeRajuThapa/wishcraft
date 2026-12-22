@@ -61,5 +61,9 @@ router.delete('/:id', validate({ params: idParams }), asyncHandler(async (req, r
   await media.deleteOne();
   res.status(204).end();
 }));
-
+router.delete('/:id', validate({ params: idParams }), asyncHandler(async (req, res) => {
+  const website = await findOwned(req.params.id, req.user._id);
+  await deleteWebsiteCascade(website);
+  res.status(204).end();
+}));
 export default router;

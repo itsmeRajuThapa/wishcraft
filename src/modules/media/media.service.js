@@ -34,3 +34,26 @@ export async function pruneUnusedMedia(website, Media, PublishedWebsite) {
   await Media.deleteMany({ _id: { $in: unused.map((m) => m._id) } });
   return unused.length;
 }
+export async function deleteWebsiteCascade(website) {
+  // 1. Load media first (needed for Cloudinary cleanup)
+  const media = await Media.find({ websiteId: website._id });
+
+  // 2. Delete the website (ownership already checked by findOwned)
+  const result = await Website.deleteOne({
+    _id: website._id,
+    userId: website.userId,
+  });
+  if (result.deletedCount !== 1) {
+    throw AppError.notFound('Website not found.');
+  }
+
+  // 3. Best-effort cleanup of related records
+  await Promise.allSettled([
+    PublishedWebsite.deleteMany({ websiteId: website._id }),
+    WebsiteAnalytics.deleteMany({ websiteId: website._id }),
+    Media.deleteMany({ websiteId: website._id }),
+  ]);
+
+  // 4. Delete Cloudinary assets (supports image + video)
+  await deleteCloudinaryAssets(media);
+}
