@@ -14,6 +14,7 @@ import analyticsRoutes from './modules/analytics/analytics.routes.js';
 import mediaRoutes from './modules/media/media.routes.js';
 import musicRoutes from './modules/music/music.routes.js';
 import publicRoutes from './modules/public/public.routes.js';
+import siteRoutes from './modules/public/site.routes.js';
 
 export function createApp() {
   const app = express();
@@ -43,7 +44,7 @@ export function createApp() {
   api.use('/music', musicRoutes);
   api.use('/public', publicRoutes);
   app.use('/api/v1', api);
-
+  app.use('/', siteRoutes);
   app.use(notFoundHandler);
   app.use(errorHandler);
   return app;

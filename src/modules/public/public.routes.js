@@ -6,7 +6,6 @@ import { asyncHandler } from '../../utils/asyncHandler.js';
 import { SLUG_RE } from '../../utils/slug.js';
 import { PublishedWebsite } from '../publishing/published.model.js';
 import { WebsiteAnalytics } from '../analytics/analytics.model.js';
-
 const router = Router();
 
 // Public: returns ONLY the live, immutable snapshot. Never touches drafts.
