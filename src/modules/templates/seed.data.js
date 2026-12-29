@@ -1,7 +1,8 @@
-// 24 templates (7 categories) sharing one JSON document structure (see utils/documentSchema.js).
+// 24 advanced templates (7 categories). Schema: utils/documentSchema.js
 const section = (id, type, data, visible = true) => ({ id, type, visible, data });
 
 let order = 0;
+
 function make({
   cat,
   prefix,
@@ -17,50 +18,39 @@ function make({
   signoff = 'With love',
   galleryTitle,
   countdownTitle,
+  videoTitle = 'Watch our story',
   footer,
 }) {
   const templateId = `${prefix}_00${n}`;
-
   const sections = [
-    // Hero now supports both image and video
     section(`hero_00${n}`, 'HERO', {
       title: hero[0],
       subtitle: hero[1],
-      image: '',          // primary image
-      video: '',          // optional background / hero video
+      image: '',
+      video: '',
     }),
-
     section(`message_00${n}`, 'MESSAGE', {
       title: message[0],
       description: message[1],
       sender: signoff,
     }),
-
-    // Gallery now accepts mixed media (images + videos)
     section(`gallery_00${n}`, 'GALLERY', {
       title: galleryTitle,
-      media: [], // [{ type: 'image' | 'video', url: '', caption: '', thumbnail?: '' }]
+      media: [],
     }),
-
     section(`countdown_00${n}`, 'COUNTDOWN', {
       title: countdownTitle,
       date: '',
       location: '',
     }),
-
-    // Dedicated video section (hidden by default, like MUSIC)
-    section(`video_00${n}`, 'VIDEO', {
-      title: 'Watch our video',
-      videos: [], // [{ url: '', title: '', thumbnail: '' }]
-    }, false),
-
-    section(`music_00${n}`, 'MUSIC', {
-      title: 'Play our song',
-    }, false),
-
-    section(`footer_00${n}`, 'FOOTER', {
-      text: footer,
-    }),
+    section(
+      `video_00${n}`,
+      'VIDEO',
+      { title: videoTitle, videos: [] },
+      false,
+    ),
+    section(`music_00${n}`, 'MUSIC', { title: 'Play our song' }, false),
+    section(`footer_00${n}`, 'FOOTER', { text: footer }),
   ];
 
   return {
@@ -70,14 +60,14 @@ function make({
     description,
     isPremium: premium,
     featured,
-    version: 1,
+    version: 2,
     order: ++order,
     features: [
-      'Hero banner (image or video)',
-      'Personal message',
-      'Photo & video gallery',
-      'Dedicated video section',
-      'Event countdown',
+      'Cinematic hero (photo or video)',
+      'Personal message card',
+      'Mixed photo & video gallery',
+      'Live event countdown',
+      'Background music',
       ...extra,
     ],
     defaultDocument: {
@@ -113,8 +103,9 @@ const birthday = (o) =>
   make({
     cat: 'BIRTHDAY',
     prefix: 'birthday',
-    galleryTitle: 'Our Favourite Moments',
-    countdownTitle: 'Counting down to the party',
+    galleryTitle: 'Favourite Moments',
+    countdownTitle: 'Party countdown',
+    videoTitle: 'Birthday reel',
     ...o,
   });
 
@@ -124,7 +115,8 @@ const wedding = (o) =>
     prefix: 'wedding',
     galleryTitle: 'Our Story',
     countdownTitle: 'Until we say I do',
-    signoff: 'With love',
+    videoTitle: 'Our engagement film',
+    signoff: 'With all our love',
     ...o,
   });
 
@@ -132,8 +124,9 @@ const anniversary = (o) =>
   make({
     cat: 'ANNIVERSARY',
     prefix: 'anniversary',
-    galleryTitle: 'Memories Together',
-    countdownTitle: 'Until our big day',
+    galleryTitle: 'Years in frames',
+    countdownTitle: 'Until our celebration',
+    videoTitle: 'Our journey',
     ...o,
   });
 
@@ -143,6 +136,7 @@ const valentine = (o) =>
     prefix: 'valentine',
     galleryTitle: 'Us',
     countdownTitle: "Until Valentine's Day",
+    videoTitle: 'A note for you',
     signoff: 'Yours always',
     ...o,
   });
@@ -151,8 +145,9 @@ const graduation = (o) =>
   make({
     cat: 'GRADUATION',
     prefix: 'graduation',
-    galleryTitle: 'The Journey',
+    galleryTitle: 'The journey',
     countdownTitle: 'Until graduation day',
+    videoTitle: 'Cap & gown moments',
     signoff: 'So proud of you',
     ...o,
   });
@@ -161,8 +156,9 @@ const babyShower = (o) =>
   make({
     cat: 'BABY_SHOWER',
     prefix: 'baby_shower',
-    galleryTitle: 'Sweet Moments',
+    galleryTitle: 'Sweet beginnings',
     countdownTitle: 'Until the big day',
+    videoTitle: 'A little film',
     signoff: 'Hope to see you there',
     ...o,
   });
@@ -171,303 +167,484 @@ const general = (o) =>
   make({
     cat: 'GENERAL',
     prefix: 'general',
-    galleryTitle: 'Photos',
+    galleryTitle: 'Highlights',
     countdownTitle: 'Counting down',
+    videoTitle: 'Watch',
     signoff: 'See you soon',
     ...o,
   });
 
 export const templates = [
-  // ---------------------------------------------------------------- BIRTHDAY
+  // ─── BIRTHDAY ───────────────────────────────────────────────
   birthday({
     n: 1,
     name: 'Confetti Pop',
     featured: true,
-    extra: ['Pink and violet palette'],
-    description: 'A bright, playful page that feels like a party the moment it opens.',
-    theme: { primaryColor: '#DB6592', backgroundColor: '#FFF7FA', fontFamily: 'Playfair Display' },
-    hero: ['Happy Birthday Sarah!', 'A special day for someone special'],
-    message: ['A Message For You', 'Wishing you endless happiness, laughter and cake today and always.'],
-    footer: 'Made with love',
+    extra: ['Playful pink palette', 'Pop entrance animation'],
+    description:
+      'Bright, joyful, and full of energy — feels like the party starts the moment the page opens.',
+    theme: {
+      primaryColor: '#E84A7F',
+      backgroundColor: '#FFF5F8',
+      fontFamily: 'Playfair Display',
+    },
+    hero: ['Happy Birthday!', 'A celebration made just for you'],
+    message: [
+      'A Note for You',
+      'Wishing you a year filled with laughter, cake, and everything that makes you smile. Today is all about you.',
+    ],
+    footer: 'Let’s make this day unforgettable',
   }),
   birthday({
     n: 2,
     name: 'Rose Garden',
     featured: true,
-    extra: ['Serif typography'],
-    description: 'Soft, romantic and elegant. Ideal for a heartfelt tribute.',
-    theme: { primaryColor: '#B04A6B', backgroundColor: '#FDF1F4', fontFamily: 'Lora' },
-    hero: ['Happy Birthday, Mom', 'Celebrating the heart of our family'],
-    message: ['From All of Us', 'Thank you for every kindness. May this year bloom with joy.'],
-    footer: 'Forever grateful',
+    extra: ['Romantic serif type', 'Soft blush tones'],
+    description:
+      'Elegant and heartfelt — perfect for parents, partners, and anyone you want to honour beautifully.',
+    theme: {
+      primaryColor: '#A63D5C',
+      backgroundColor: '#FDF0F3',
+      fontFamily: 'Lora',
+    },
+    hero: ['Happy Birthday, with love', 'Celebrating the heart of our story'],
+    message: [
+      'From Our Hearts',
+      'Thank you for every kindness, every laugh, and every quiet moment. May this year bloom with joy.',
+    ],
+    footer: 'With endless gratitude',
   }),
   birthday({
     n: 3,
     name: 'Midnight Party',
-    extra: ['Dark theme'],
-    description: 'A bold dark theme with vivid accents for a night to remember.',
+    extra: ['Dark neon theme', 'Night-out energy'],
+    description:
+      'Bold and modern for late-night celebrations, clubs, and friends who love the dark side of fun.',
     theme: {
-      primaryColor: '#6C5CE7',
-      backgroundColor: '#1E1B2E',
-      textColor: '#F4F2FF',
+      primaryColor: '#8B7CFF',
+      backgroundColor: '#16131F',
+      textColor: '#F4F1FF',
       fontFamily: 'Plus Jakarta Sans',
     },
-    hero: ["It's Party Time!", 'Another trip around the sun'],
-    message: ['Get Ready', 'Good music, great friends and a night we will not forget.'],
-    footer: 'See you there',
+    hero: ["It's Party Time", 'Another trip around the sun'],
+    message: [
+      'Get Ready',
+      'Good music, great friends, and a night we will not forget. Dress up and show up.',
+    ],
+    footer: 'See you on the dance floor',
   }),
   birthday({
     n: 4,
     name: 'Golden Hour',
     premium: true,
     featured: true,
-    extra: ['Script headings', 'Warm gold palette'],
-    description: 'Warm golds and handwriting-style headings for a premium keepsake.',
-    theme: { primaryColor: '#C8913A', backgroundColor: '#FFF9EE', fontFamily: 'Dancing Script' },
-    hero: ['Cheers to You!', 'Here is to another golden year'],
-    message: ['A Toast', 'May your year be filled with light, laughter and little miracles.'],
+    extra: ['Script headings', 'Warm gold luxury'],
+    description:
+      'Premium gold and handwriting-style type for milestone birthdays that deserve a keepsake feel.',
+    theme: {
+      primaryColor: '#C8963E',
+      backgroundColor: '#FFF9EF',
+      fontFamily: 'Dancing Script',
+    },
+    hero: ['Cheers to You', 'Here’s to another golden year'],
+    message: [
+      'A Toast',
+      'May your days be filled with light, laughter, and little miracles. You deserve every bit of this celebration.',
+    ],
     footer: 'Celebrate every moment',
   }),
   birthday({
     n: 5,
     name: 'Sweet Pastel',
     premium: true,
-    extra: ['Pastel palette'],
-    description: 'Gentle pastel colors, perfect for kids and baby-friendly parties.',
-    theme: { primaryColor: '#5BA7A7', backgroundColor: '#F1FAF9', fontFamily: 'Inter' },
-    hero: ['Happy 5th Birthday Leo!', 'Cake, games and giggles'],
-    message: ['Join the Fun', 'Come play, eat cake and celebrate with us.'],
-    footer: 'Hope to see you!',
+    extra: ['Kid-friendly pastels', 'Soft aqua palette'],
+    description:
+      'Gentle pastels for children’s parties, first birthdays, and family-friendly celebrations.',
+    theme: {
+      primaryColor: '#4FA8A8',
+      backgroundColor: '#EFFAFA',
+      fontFamily: 'Inter',
+    },
+    hero: ['Happy Birthday, Little Star', 'Cake, games, and giggles ahead'],
+    message: [
+      'You’re Invited',
+      'Come play, eat cake, and help us celebrate a very special day filled with smiles.',
+    ],
+    footer: 'Hope to see you there!',
   }),
   birthday({
     n: 6,
     name: 'Modern Minimal',
     premium: true,
-    extra: ['Minimal layout'],
-    description: 'Clean and confident. Lets your words and photos do the talking.',
+    extra: ['Minimal layout', 'Sharp square buttons'],
+    description:
+      'Clean and confident. Lets your photos and words speak without visual noise.',
     theme: {
-      primaryColor: '#252238',
-      backgroundColor: '#F8F7FA',
+      primaryColor: '#1F1C2E',
+      backgroundColor: '#F7F6F9',
       fontFamily: 'Inter',
       buttonStyle: 'square',
     },
-    hero: ['Happy Birthday Alex', 'Thirty and thriving'],
-    message: ['A Few Words', 'You make every room better. Here is to you.'],
-    footer: 'Cheers',
+    hero: ['Happy Birthday', 'Another year, still thriving'],
+    message: [
+      'A Few Words',
+      'You make every room better. Here’s to your next chapter — bold, bright, and entirely yours.',
+    ],
+    footer: 'Cheers to you',
   }),
 
-  // ----------------------------------------------------------------- WEDDING
+  // ─── WEDDING ────────────────────────────────────────────────
   wedding({
     n: 1,
     name: 'Eternal Vows',
     featured: true,
-    extra: ['Classic gold palette'],
-    description: 'Timeless and elegant, made for an invitation your guests will keep.',
-    theme: { primaryColor: '#B08D57', backgroundColor: '#FFFBF5', fontFamily: 'Playfair Display' },
-    hero: ['Sarah & James', 'Together with their families, invite you to celebrate their wedding'],
-    message: ['Join Us', 'We would be honoured to have you with us as we begin our forever.'],
+    extra: ['Classic gold palette', 'Timeless serif'],
+    description:
+      'Timeless invitation energy — the page guests will open again when they save the date.',
+    theme: {
+      primaryColor: '#B08D57',
+      backgroundColor: '#FFFBF5',
+      fontFamily: 'Playfair Display',
+    },
+    hero: ['Together with their families', 'Invite you to celebrate their wedding'],
+    message: [
+      'Join Us',
+      'We would be honoured to have you with us as we begin our forever — ceremony, dinner, and dancing.',
+    ],
     footer: 'We cannot wait to celebrate with you',
   }),
   wedding({
     n: 2,
     name: 'Blush Garden',
     premium: true,
-    extra: ['Romantic serif typography'],
-    description: 'Soft blush tones and a garden-party feel for a romantic day.',
-    theme: { primaryColor: '#D98BA3', backgroundColor: '#FFF5F7', fontFamily: 'Lora' },
-    hero: ['Emma & Daniel', 'Are getting married'],
-    message: ['Save the Date', 'Please join us for an afternoon of love, laughter and flowers.'],
+    extra: ['Romantic blush tones', 'Garden-party feel'],
+    description:
+      'Soft blush and florals in spirit — ideal for outdoor, garden, and romantic ceremonies.',
+    theme: {
+      primaryColor: '#D4899E',
+      backgroundColor: '#FFF4F7',
+      fontFamily: 'Lora',
+    },
+    hero: ['We are getting married', 'A day of love, laughter, and flowers'],
+    message: [
+      'Save the Date',
+      'Please join us for an afternoon of vows, champagne, and the people we love most.',
+    ],
     footer: 'Reception to follow',
   }),
   wedding({
     n: 3,
     name: 'Modern Ceremony',
     premium: true,
-    extra: ['Clean modern layout'],
-    description: 'Crisp, minimal and contemporary. Perfect for a modern couple.',
+    extra: ['Contemporary layout', 'Slate & stone palette'],
+    description:
+      'Crisp and contemporary for modern couples who want clarity, photos, and a calm design.',
     theme: {
       primaryColor: '#2F4858',
-      backgroundColor: '#F6F8F9',
+      backgroundColor: '#F5F8F9',
       fontFamily: 'Inter',
       buttonStyle: 'square',
     },
-    hero: ['Maya + Noah', 'We are tying the knot'],
-    message: ['The Details', 'Ceremony, dinner and dancing. Find everything you need on this page.'],
-    footer: 'Love, Maya and Noah',
+    hero: ['We are tying the knot', 'Ceremony · Dinner · Dancing'],
+    message: [
+      'The Details',
+      'Everything you need is here — timing, place, and how to celebrate with us.',
+    ],
+    footer: 'With love',
   }),
 
-  // ------------------------------------------------------------- ANNIVERSARY
+  // ─── ANNIVERSARY ────────────────────────────────────────────
   anniversary({
     n: 1,
     name: 'Years Together',
     featured: true,
-    extra: ['Warm rose palette'],
-    description: 'A heartfelt page to celebrate every year you have shared.',
-    theme: { primaryColor: '#C0475A', backgroundColor: '#FFF4F5', fontFamily: 'Playfair Display' },
-    hero: ['Happy Anniversary', 'Another year of loving you'],
-    message: ['To My Love', 'Every day with you is my favourite. Thank you for being my home.'],
+    extra: ['Warm rose palette', 'Editorial serif'],
+    description:
+      'A heartfelt page for the years you’ve shared — intimate, warm, and photo-ready.',
+    theme: {
+      primaryColor: '#C04558',
+      backgroundColor: '#FFF3F4',
+      fontFamily: 'Playfair Display',
+    },
+    hero: ['Happy Anniversary', 'Another year of choosing each other'],
+    message: [
+      'To My Love',
+      'Every day with you is still my favourite. Thank you for being my home.',
+    ],
     footer: 'Forever yours',
   }),
   anniversary({
     n: 2,
     name: 'Golden Years',
     premium: true,
-    extra: ['Script headings'],
-    description: 'Gold accents and handwritten headings for a milestone anniversary.',
-    theme: { primaryColor: '#C8913A', backgroundColor: '#FFF9EE', fontFamily: 'Dancing Script' },
-    hero: ['25 Years of Love', 'A silver celebration'],
-    message: ['Our Story', 'Twenty-five years, countless memories, and the best is still ahead.'],
-    footer: 'Here is to many more',
+    extra: ['Milestone gold', 'Script romance'],
+    description:
+      'Gold accents and script type for 10th, 25th, and other milestone anniversaries.',
+    theme: {
+      primaryColor: '#C8963E',
+      backgroundColor: '#FFF8EC',
+      fontFamily: 'Dancing Script',
+    },
+    hero: ['A milestone of love', 'Celebrating the years that shaped us'],
+    message: [
+      'Our Story',
+      'Countless memories, quiet mornings, and a future that still feels bright. Here’s to many more.',
+    ],
+    footer: 'Here’s to us',
   }),
   anniversary({
     n: 3,
     name: 'Our Journey',
     premium: true,
-    extra: ['Violet palette'],
-    description: 'A modern, photo-friendly layout that tells your story year by year.',
-    theme: { primaryColor: '#6C5CE7', backgroundColor: '#F7F5FF', fontFamily: 'Plus Jakarta Sans' },
-    hero: ['Happy 5th Anniversary', 'Five years and still counting'],
-    message: ['Looking Back', 'From our first date to today, every step has been better with you.'],
+    extra: ['Violet modern palette', 'Gallery-first layout'],
+    description:
+      'Modern and photo-forward — tell your story year by year with a clean violet theme.',
+    theme: {
+      primaryColor: '#6B5CE7',
+      backgroundColor: '#F6F4FF',
+      fontFamily: 'Plus Jakarta Sans',
+    },
+    hero: ['Still counting the years', 'And still falling for you'],
+    message: [
+      'Looking Back',
+      'From our first date to today, every step has been better with you beside me.',
+    ],
     footer: 'Love always',
   }),
 
-  // ---------------------------------------------------------------- VALENTINE
+  // ─── VALENTINE ──────────────────────────────────────────────
   valentine({
     n: 1,
     name: 'Be Mine',
     featured: true,
-    extra: ['Script headings', 'Red and pink palette'],
-    description: 'A sweet, handwritten-style page to ask someone to be yours.',
-    theme: { primaryColor: '#E5484D', backgroundColor: '#FFF1F2', fontFamily: 'Dancing Script' },
+    extra: ['Script romance', 'Classic red & pink'],
+    description:
+      'Sweet and direct — the digital equivalent of a handwritten “be my valentine.”',
+    theme: {
+      primaryColor: '#E23B45',
+      backgroundColor: '#FFF0F1',
+      fontFamily: 'Dancing Script',
+    },
     hero: ['Be My Valentine', 'You are my favourite person'],
-    message: ['Just So You Know', 'You make ordinary days feel special. I am so lucky to have you.'],
+    message: [
+      'Just So You Know',
+      'You make ordinary days feel special. I’m so lucky to have you.',
+    ],
     footer: "Happy Valentine's Day",
   }),
   valentine({
     n: 2,
     name: 'Secret Admirer',
     premium: true,
-    extra: ['Plum palette'],
-    description: 'Mysterious and charming. Perfect for a surprise confession.',
-    theme: { primaryColor: '#8E3B6E', backgroundColor: '#FDF2F8', fontFamily: 'Lora' },
-    hero: ['Someone Is Thinking of You', 'Open for a little surprise'],
-    message: ['A Note', 'I have been wanting to tell you how wonderful you are.'],
+    extra: ['Plum mystery palette', 'Soft surprise mood'],
+    description:
+      'Mysterious and charming — perfect for a reveal, a crush, or a surprise confession.',
+    theme: {
+      primaryColor: '#8A3A6C',
+      backgroundColor: '#FDF2F8',
+      fontFamily: 'Lora',
+    },
+    hero: ['Someone is thinking of you', 'Open for a little surprise'],
+    message: [
+      'A Quiet Note',
+      'I’ve been wanting to tell you how wonderful you are. This page is my way of saying it.',
+    ],
     footer: 'Guess who?',
   }),
   valentine({
     n: 3,
     name: 'Love Letter',
     premium: true,
-    extra: ['Elegant serif typography'],
-    description: 'An elegant digital love letter with room for your favourite photos.',
-    theme: { primaryColor: '#252238', backgroundColor: '#FFF7FA', fontFamily: 'Playfair Display' },
-    hero: ['My Dearest', 'A letter from my heart'],
-    message: ['Dear You', 'If I could tell you one thing it would be this: thank you for loving me.'],
+    extra: ['Editorial black & blush', 'Letter-style message'],
+    description:
+      'An elegant digital love letter with space for your favourite photos and a lasting message.',
+    theme: {
+      primaryColor: '#2A2438',
+      backgroundColor: '#FFF7FA',
+      fontFamily: 'Playfair Display',
+    },
+    hero: ['My Dearest', 'A letter from the heart'],
+    message: [
+      'Dear You',
+      'If I could tell you one thing, it would be this: thank you for loving me the way you do.',
+    ],
     footer: 'Always and forever',
   }),
 
-  // --------------------------------------------------------------- GRADUATION
+  // ─── GRADUATION ─────────────────────────────────────────────
   graduation({
     n: 1,
     name: 'Cap and Gown',
     featured: true,
-    extra: ['Royal blue palette'],
-    description: 'A proud, polished page to celebrate a graduate and invite guests.',
-    theme: { primaryColor: '#2F5DA8', backgroundColor: '#F3F7FD', fontFamily: 'Plus Jakarta Sans' },
-    hero: ['Congratulations, Graduate!', 'All your hard work paid off'],
-    message: ['We Are So Proud', 'Years of effort, late nights and dreams, and you did it.'],
+    extra: ['Royal blue pride', 'Clean modern type'],
+    description:
+      'Proud and polished — celebrate the graduate and invite everyone to the party.',
+    theme: {
+      primaryColor: '#2B5FAE',
+      backgroundColor: '#F2F6FC',
+      fontFamily: 'Plus Jakarta Sans',
+    },
+    hero: ['Congratulations, Graduate', 'All that hard work paid off'],
+    message: [
+      'We Are So Proud',
+      'Years of effort, late nights, and big dreams — and you did it. Let’s celebrate.',
+    ],
     footer: 'The best is yet to come',
   }),
   graduation({
     n: 2,
     name: 'Class of Gold',
     premium: true,
-    extra: ['Gold and serif styling'],
-    description: 'Classic academic styling with a golden finish.',
-    theme: { primaryColor: '#C8913A', backgroundColor: '#FFFBEF', fontFamily: 'Playfair Display' },
-    hero: ['Class of 2027', 'Celebrating our graduates'],
-    message: ['Join the Celebration', 'Come celebrate this milestone with family, friends and cake.'],
+    extra: ['Academic gold', 'Classic serif'],
+    description:
+      'Classic academic styling with a golden finish for formal graduation parties.',
+    theme: {
+      primaryColor: '#C8963E',
+      backgroundColor: '#FFFBEF',
+      fontFamily: 'Playfair Display',
+    },
+    hero: ['Class of champions', 'Celebrating our graduate'],
+    message: [
+      'Join the Celebration',
+      'Come mark this milestone with family, friends, speeches, and cake.',
+    ],
     footer: 'Congratulations!',
   }),
   graduation({
     n: 3,
     name: 'Bright Future',
     premium: true,
-    extra: ['Fresh green palette'],
-    description: 'Fresh and optimistic, for the start of the next chapter.',
-    theme: { primaryColor: '#16A36A', backgroundColor: '#F1FBF6', fontFamily: 'Inter' },
-    hero: ['On to the Next Chapter', 'Graduation party for Priya'],
-    message: ['You Did It', 'Come help us celebrate everything Priya has achieved.'],
+    extra: ['Fresh green energy', 'Next-chapter mood'],
+    description:
+      'Optimistic and fresh — for the start of the next chapter after the diploma.',
+    theme: {
+      primaryColor: '#159A64',
+      backgroundColor: '#EFFAF4',
+      fontFamily: 'Inter',
+    },
+    hero: ['On to the next chapter', 'Graduation party'],
+    message: [
+      'You Did It',
+      'Help us celebrate everything this graduate has achieved — and everything still ahead.',
+    ],
     footer: 'Cheers to the future',
   }),
 
-  // -------------------------------------------------------------- BABY SHOWER
+  // ─── BABY SHOWER ────────────────────────────────────────────
   babyShower({
     n: 1,
     name: 'Little Star',
     featured: true,
-    extra: ['Soft blue palette'],
-    description: 'Gentle and sweet, to invite everyone to welcome the new arrival.',
-    theme: { primaryColor: '#6FA8DC', backgroundColor: '#F3F9FE', fontFamily: 'Inter' },
-    hero: ['Baby Shower for Emma', 'A little one is on the way'],
-    message: ['Join Us', 'Please come shower the mom-to-be with love, games and treats.'],
+    extra: ['Soft sky blue', 'Gentle modern type'],
+    description:
+      'Gentle and welcoming — invite everyone to celebrate the little one on the way.',
+    theme: {
+      primaryColor: '#6BA3D6',
+      backgroundColor: '#F2F8FD',
+      fontFamily: 'Inter',
+    },
+    hero: ['A little star is coming', 'You’re invited to our baby shower'],
+    message: [
+      'Join Us',
+      'Come shower the parents-to-be with love, games, and sweet treats.',
+    ],
     footer: 'Cannot wait to see you',
   }),
   babyShower({
     n: 2,
     name: 'Sweet Peach',
     premium: true,
-    extra: ['Peach palette'],
-    description: 'Warm peach tones that suit every baby, announced or surprise.',
-    theme: { primaryColor: '#F2A07B', backgroundColor: '#FFF6F0', fontFamily: 'Lora' },
-    hero: ['Oh Baby!', 'Celebrating the Parker family'],
-    message: ['Baby Shower', 'Afternoon tea, sweet treats and good company for the parents-to-be.'],
-    footer: 'With joy',
+    extra: ['Warm peach palette', 'Gender-neutral warmth'],
+    description:
+      'Warm peach tones that work for any baby announcement or shower theme.',
+    theme: {
+      primaryColor: '#E8956C',
+      backgroundColor: '#FFF5EF',
+      fontFamily: 'Lora',
+    },
+    hero: ['Oh baby!', 'Celebrating a new chapter'],
+    message: [
+      'Baby Shower',
+      'Afternoon tea, sweet treats, and good company for the parents-to-be.',
+    ],
+    footer: 'With so much joy',
   }),
   babyShower({
     n: 3,
     name: 'Tiny Footprints',
     premium: true,
-    extra: ['Script headings', 'Sage green palette'],
-    description: 'A calm sage palette with handwritten headings.',
-    theme: { primaryColor: '#8FBF9F', backgroundColor: '#F4FAF6', fontFamily: 'Dancing Script' },
-    hero: ['Tiny Footprints', 'Coming this spring'],
-    message: ['You Are Invited', 'Help us celebrate the newest member of our family.'],
-    footer: 'Love, the Millers',
+    extra: ['Sage calm palette', 'Script headings'],
+    description:
+      'Calm sage and soft script — peaceful, poetic, and perfect for a quiet celebration.',
+    theme: {
+      primaryColor: '#7BB18E',
+      backgroundColor: '#F3FAF5',
+      fontFamily: 'Dancing Script',
+    },
+    hero: ['Tiny footprints', 'Coming soon'],
+    message: [
+      'You Are Invited',
+      'Help us celebrate the newest member of our family with love and laughter.',
+    ],
+    footer: 'With love',
   }),
 
-  // ----------------------------------------------------------------- GENERAL
+  // ─── GENERAL ────────────────────────────────────────────────
   general({
     n: 1,
     name: 'Party Invite',
     featured: true,
-    extra: ['Versatile violet palette'],
-    description: 'A flexible, friendly invitation for any celebration.',
-    theme: { primaryColor: '#6C5CE7', backgroundColor: '#F8F7FA', fontFamily: 'Plus Jakarta Sans' },
-    hero: ["You're Invited!", 'Join us for a celebration'],
-    message: ['The Plan', 'Good food, good people and a good time. Add the details here.'],
+    extra: ['Versatile violet', 'Works for any event'],
+    description:
+      'Flexible and friendly — dinners, reunions, surprise parties, and everything in between.',
+    theme: {
+      primaryColor: '#6B5CE7',
+      backgroundColor: '#F7F6FC',
+      fontFamily: 'Plus Jakarta Sans',
+    },
+    hero: ["You're invited", 'Join us for a celebration'],
+    message: [
+      'The Plan',
+      'Good food, good people, and a good time. Add your details and make it yours.',
+    ],
     footer: 'RSVP soon',
   }),
   general({
     n: 2,
     name: 'Housewarming',
     premium: true,
-    extra: ['Warm orange palette'],
-    description: 'Warm and welcoming, for opening the doors of a new home.',
-    theme: { primaryColor: '#D9822B', backgroundColor: '#FFF8F0', fontFamily: 'Lora' },
-    hero: ['We Moved!', 'Come see our new place'],
-    message: ['Housewarming', 'Drop by for snacks, tours and the first memories in our new home.'],
+    extra: ['Warm orange welcome', 'Home & hosting mood'],
+    description:
+      'Warm and open — perfect for new homes, open houses, and first nights in a new place.',
+    theme: {
+      primaryColor: '#D97B2B',
+      backgroundColor: '#FFF7F0',
+      fontFamily: 'Lora',
+    },
+    hero: ['We moved!', 'Come see our new place'],
+    message: [
+      'Housewarming',
+      'Drop by for snacks, tours, and the first memories in our new home.',
+    ],
     footer: 'Door is open',
   }),
   general({
     n: 3,
     name: 'Get Together',
     premium: true,
-    extra: ['Fresh green palette'],
-    description: 'Relaxed and bright, for reunions, dinners and meet-ups.',
-    theme: { primaryColor: '#16A36A', backgroundColor: '#F2FBF7', fontFamily: 'Inter' },
-    hero: ["Let's Get Together", 'Reunion night'],
-    message: ['Save the Evening', 'It has been too long. Come catch up over food and laughter.'],
+    extra: ['Fresh green social', 'Casual reunion feel'],
+    description:
+      'Relaxed and bright for reunions, dinners, and “it’s been too long” nights.',
+    theme: {
+      primaryColor: '#159A64',
+      backgroundColor: '#F0FAF5',
+      fontFamily: 'Inter',
+    },
+    hero: ["Let's get together", 'Reunion night'],
+    message: [
+      'Save the Evening',
+      'It has been too long. Come catch up over food, stories, and laughter.',
+    ],
     footer: 'Bring a friend',
   }),
 ];

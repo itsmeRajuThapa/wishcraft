@@ -56,14 +56,11 @@ router.delete('/:id', validate({ params: idParams }), asyncHandler(async (req, r
   const media = await Media.findOne({ _id: req.params.id, userId: req.user._id });
   if (!media) throw AppError.notFound('File not found.');
   const site = await Website.findOne({ _id: media.websiteId, userId: req.user._id }).lean();
-  if (site && JSON.stringify(site.document).includes(media.url)) throw AppError.conflict('This file is still used by your website.', 'MEDIA_IN_USE');
+  if (site && JSON.stringify(site.document).includes(media.url)) {
+    throw AppError.conflict('This file is still used by your website.', 'MEDIA_IN_USE');
+  }
   await deleteCloudinaryAssets([media]);
   await media.deleteOne();
-  res.status(204).end();
-}));
-router.delete('/:id', validate({ params: idParams }), asyncHandler(async (req, res) => {
-  const website = await findOwned(req.params.id, req.user._id);
-  await deleteWebsiteCascade(website);
   res.status(204).end();
 }));
 export default router;
