@@ -6,7 +6,6 @@ const SECTION_ORDER_FALLBACK = [];
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const hex = (v, fallback) => (/^#[0-9a-fA-F]{6}$/.test(v ?? '') ? v : fallback);
-
 function cloudinaryUrl(u, kind) {
   try {
     const x = new URL(String(u ?? ''));
@@ -27,22 +26,71 @@ const poster = (u) => u.replace('/video/upload/', '/video/upload/so_0,f_jpg,q_au
 const h2 = (t) => (t ? `<h2>${esc(t)}</h2>` : '');
 
 const renderers = {
-  HERO: (d) => {
-    const img = cloudinaryUrl(d.image, 'image');
-    return `<header class="hero rise">${img ? `<img class="hero-img" src="${esc(optImage(img, 900))}" alt="" width="900" height="675" fetchpriority="high">` : ''}
+ HERO: (d) => {
+  const img = cloudinaryUrl(d.image, 'image');
+  const vid = cloudinaryUrl(d.video, 'video');
+  let media = '';
+  if (vid) {
+    media = `<video class="hero-img" controls playsinline preload="metadata" poster="${esc(poster(vid))}" src="${esc(optVideo(vid))}"></video>`;
+  } else if (img) {
+    media = `<img class="hero-img" src="${esc(optImage(img, 900))}" alt="" width="900" height="675" fetchpriority="high">`;
+  }
+  return `<header class="hero rise">${media}
 <h1>${esc(d.title)}</h1>${d.subtitle ? `<p class="sub">${esc(d.subtitle)}</p>` : ''}</header>`;
-  },
+},
   MESSAGE: (d) => (d.title || d.description) ? `<section class="card"><div class="msg">${h2(d.title)}${d.description ? `<p class="body">${esc(d.description)}</p>` : ''}${d.sender ? `<p class="sign">${esc(d.sender)}</p>` : ''}</div></section>` : '',
-  GALLERY: (d) => {
-    const imgs = (Array.isArray(d.images) ? d.images : []).map((u) => cloudinaryUrl(u, 'image')).filter(Boolean);
-    if (!imgs.length) return '';
-    return `<section class="wide">${h2(d.title)}<ul class="grid">${imgs.map((u, i) => `<li><img src="${esc(optImage(u, 600))}" alt="Photo ${i + 1}" loading="lazy" decoding="async" width="600" height="600"></li>`).join('')}</ul></section>`;
-  },
-  VIDEO: (d) => {
-    const v = cloudinaryUrl(d.url, 'video');
-    if (!v) return '';
-    return `<section class="card">${h2(d.title)}<video controls playsinline preload="metadata" poster="${esc(poster(v))}" src="${esc(optVideo(v))}" aria-label="${esc(d.title || 'Video')}"></video>${d.caption ? `<p class="cap">${esc(d.caption)}</p>` : ''}</section>`;
-  },
+GALLERY: (d) => {
+  // New: media[]  |  Legacy: images[]
+  const fromMedia = (Array.isArray(d.media) ? d.media : [])
+    .map((m) => {
+      if (!m || !m.url) return null;
+      const type = m.type === 'video' ? 'video' : 'image';
+      const url = cloudinaryUrl(m.url, type);
+      if (!url) return null;
+      return { type, url, thumb: m.thumbnail ? cloudinaryUrl(m.thumbnail, 'image') : '' };
+    })
+    .filter(Boolean);
+
+  const fromImages = (Array.isArray(d.images) ? d.images : [])
+    .map((u) => cloudinaryUrl(u, 'image'))
+    .filter(Boolean)
+    .map((url) => ({ type: 'image', url, thumb: '' }));
+
+  const items = fromMedia.length ? fromMedia : fromImages;
+  if (!items.length) return '';
+
+  return `<section class="wide">${h2(d.title)}<ul class="grid">${items.map((item, i) => {
+    if (item.type === 'video') {
+      return `<li><video controls playsinline preload="metadata" poster="${esc(item.thumb || poster(item.url))}" src="${esc(optVideo(item.url))}" aria-label="Video ${i + 1}"></video></li>`;
+    }
+    return `<li><img src="${esc(optImage(item.url, 600))}" alt="Photo ${i + 1}" loading="lazy" decoding="async" width="600" height="600"></li>`;
+  }).join('')}</ul></section>`;
+},
+
+VIDEO: (d) => {
+  // New: videos[]  |  Legacy: single url
+  const list = Array.isArray(d.videos) && d.videos.length
+    ? d.videos
+    : (d.url ? [{ url: d.url, title: d.title, thumbnail: d.thumbnail }] : []);
+
+  const items = list
+    .map((v) => {
+      const url = cloudinaryUrl(v?.url, 'video');
+      if (!url) return null;
+      return {
+        url,
+        title: v.title || '',
+        thumb: v.thumbnail ? cloudinaryUrl(v.thumbnail, 'image') : poster(url),
+      };
+    })
+    .filter(Boolean);
+
+  if (!items.length) return '';
+
+  return `<section class="card">${h2(d.title)}${items.map((v) =>
+    `<video controls playsinline preload="metadata" poster="${esc(v.thumb)}" src="${esc(optVideo(v.url))}" aria-label="${esc(v.title || d.title || 'Video')}"></video>${v.title ? `<p class="cap">${esc(v.title)}</p>` : ''}`
+  ).join('')}</section>`;
+},
   COUNTDOWN: (d) => {
     const t = new Date(d.date);
     if (!d.date || Number.isNaN(t.getTime())) return '';
