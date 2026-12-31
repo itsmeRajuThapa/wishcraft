@@ -117,7 +117,7 @@ const renderers = {
       Array.isArray(d.videos) && d.videos.length
         ? d.videos
         : d.url
-          ? [{ url: d.url, title: d.title, thumbnail: d.thumbnail }]
+          ? [{ url: d.url, title: d.caption, thumbnail: d.thumbnail }]
           : [];
 
     const items = list
@@ -419,6 +419,7 @@ body{font-family:'${font}',system-ui,sans-serif;background:var(--bg);${
 ${CSS}
 ${ENVELOPE_CSS}
 </style>
+<noscript><style>.env-gate{display:none}.site-main.is-locked{opacity:1;pointer-events:auto}.reveal,.tile{opacity:1;transform:none}</style></noscript>
 </head>
 <body data-type="${esc(type)}">
 <div id="envelope-gate" class="env-gate" role="button" tabindex="0" aria-label="Open invitation">
